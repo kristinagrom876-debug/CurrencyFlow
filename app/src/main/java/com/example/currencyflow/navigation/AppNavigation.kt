@@ -2,6 +2,7 @@ package com.example.currencyflow.navigation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,9 +19,9 @@ import com.example.currencyflow.ui.rates.RatesScreen
 import com.example.currencyflow.ui.favorites.FavoritesScreen
 import kotlinx.serialization.Serializable
 
-@Serializable private data object Converter
-@Serializable private data object Rates
-@Serializable private data object Favorites
+@Serializable data object Converter
+@Serializable data object Rates
+@Serializable data object Favorites
 
 @Composable
 fun AppNavigation() {
@@ -48,7 +49,7 @@ fun AppNavigation() {
 @Composable
 fun BottomNavigationBar(selected: Int, select: (Int) -> Unit) {
     val labels = listOf("Конвертер", "Курсы", "Избранное")
-    val icons = listOf(Icons.Default.Refresh, Icons.Default.List, Icons.Default.Star)
+    val icons = listOf(Icons.Default.Refresh, Icons.AutoMirrored.Filled.List, Icons.Default.Star)
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         labels.forEachIndexed { index, label ->
             NavigationBarItem(

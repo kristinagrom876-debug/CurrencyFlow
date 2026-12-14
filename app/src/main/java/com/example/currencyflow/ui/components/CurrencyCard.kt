@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.currencyflow.domain.model.Currency
@@ -81,7 +83,7 @@ fun ResultAmount(value: String) {
 fun SwapButton(swap: () -> Unit) {
     var angle by remember { mutableFloatStateOf(0f) }
     val rotation by animateFloatAsState(angle, label = "Обмен")
-    FilledIconButton(onClick = { angle += 180f; swap() }, modifier = Modifier.size(52.dp)) {
+    FilledIconButton(onClick = { angle += 180f; swap() }, modifier = Modifier.size(52.dp).semantics { contentDescription = "Поменять валюты местами" }) {
         Text("⇅", Modifier.rotate(rotation), fontSize = 26.sp)
     }
 }
