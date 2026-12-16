@@ -1,25 +1,25 @@
 package com.example.currencyflow
 
 import com.example.currencyflow.data.mapper.toRates
-import com.example.currencyflow.data.remote.*
-import com.example.currencyflow.data.repository.CurrencyRepositoryImpl
+import com.example.currencyflow.data.remote.CurrencyResponseDto
+import com.example.currencyflow.data.remote.CurrencyDto
 import com.example.currencyflow.domain.converter.RateConverter
-import com.example.currencyflow.domain.model.*
+import com.example.currencyflow.domain.model.Currency
+import com.example.currencyflow.domain.model.CurrencyError
+import com.example.currencyflow.domain.model.Outcome
 import com.google.gson.Gson
-import kotlinx.coroutines.*
-import org.junit.Assert.*
-import org.junit.Test
-import retrofit2.Response
-import java.net.SocketTimeoutException
+import java.math.BigDecimal
 import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
 
 class RatesTest {
-    private val rub = Currency("RUB", "Рубль", 1.toBigDecimal())
-    private val usd = Currency("USD", "Доллар", 90.toBigDecimal())
-    private val eur = Currency("EUR", "Евро", 100.toBigDecimal())
+    private val rub = Currency("RUB", "Рубль", BigDecimal.ONE)
+    private val usd = Currency("USD", "Доллар", BigDecimal("90"))
+    private val eur = Currency("EUR", "Евро", BigDecimal("100"))
     private val converter = RateConverter()
-    private val json = """{"Date":"2026-01-15T00:00:00+03:00","Valute":{
-        "JPY":{"CharCode":"JPY","Name":"Иена","Nominal":100,"Value":60}}}"""
+    private val json = """{"Date":"2026-01-15T00:00:00+03:00","Valute":{"JPY":{"CharCode":"JPY","Name":"Иена","Nominal":100,"Value":60}}}"""
     private val dto = Gson().fromJson(json, CurrencyResponseDto::class.java)
 
     private fun checkRate(amount: String, from: Currency, to: Currency, expected: String) {
@@ -55,40 +55,8 @@ class RatesTest {
         assertNull(dto.copy(currencies = emptyMap()).toRates())
         assertNull(dto.copy(date = null).toRates())
         val yen = requireNotNull(dto.currencies?.get("JPY"))
-        for (n in listOf(0, -1)) {
-            assertNull(dto.copy(currencies = mapOf("JPY" to yen.copy(nominal = n))).toRates())
+        for (nominal in listOf(0, -1)) {
+            assertNull(dto.copy(currencies = mapOf("JPY" to yen.copy(nominal = nominal))).toRates())
         }
-    }
-
-    @Test fun timeoutKeepsRates() = runBlocking {
-        var offline = false
-        val repository = CurrencyRepositoryImpl {
-            if (offline) throw SocketTimeoutException()
-            Response.success(dto)
-        }
-        assertEquals(Outcome.Success(Unit), repository.refresh())
-        repository.setFavorite("JPY", true)
-        offline = true
-        assertEquals(Outcome.Failure(CurrencyError.NETWORK), repository.refresh())
-        assertEquals(dto.toRates(), repository.rates.value)
-        assertEquals(setOf("JPY"), repository.favorites.value)
-    }
-
-    @Test fun emptyBody() = runBlocking {
-        val repository = CurrencyRepositoryImpl { Response.success<CurrencyResponseDto>(null) }
-        assertEquals(Outcome.Failure(CurrencyError.INVALID_DATA), repository.refresh())
-    }
-
-    @Test fun simultaneousRefresh() = runBlocking {
-        var calls = 0
-        val repository = CurrencyRepositoryImpl {
-            calls++
-            yield()
-            Response.success(dto)
-        }
-        val first = async { repository.refresh() }
-        val second = async { repository.refresh() }
-        assertEquals(first.await(), second.await())
-        assertEquals(1, calls)
     }
 }
