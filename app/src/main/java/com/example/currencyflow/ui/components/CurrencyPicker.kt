@@ -23,14 +23,12 @@ fun CurrencyPicker(currencies: List<Currency>, selected: String, dismiss: () -> 
     val matches = currencies.filter {
         it.code.contains(query.trim(), true) || it.name.contains(query.trim(), true)
     }
-    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(true)) {
-        Column(Modifier.padding(horizontal = 20.dp).imePadding()) {
+    ModalBottomSheet(containerColor = MaterialTheme.colorScheme.surface, onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(true)) {
+        Column(Modifier.fillMaxHeight(0.85f).padding(horizontal = 20.dp).imePadding()) {
             Text("Выбор валюты", style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(
-                query, { query = it }, Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                placeholder = { Text("Код или название") }, singleLine = true,
-                leadingIcon = { Icon(Icons.Default.Search, null) }
-            )
+            Spacer(Modifier.height(12.dp))
+            CurrencySearchBar(query) { query = it }
+            Spacer(Modifier.height(12.dp))
             if (matches.isEmpty()) Text("Валюта не найдена", Modifier.padding(bottom = 24.dp))
             LazyColumn {
                 items(matches, key = { it.code }) { item ->

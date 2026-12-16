@@ -12,6 +12,12 @@
 
 <img src="screenshots/converter.png" width="250" alt="Конвертер валют">
 
+## Второй этап
+
+Добавила экраны курсов валют и избранного. Теперь можно найти валюту по коду или названию, отметить её звёздочкой и открыть в конвертере. Доработала переходы между экранами и добавила тёмную тему, которая включается вместе с системной.
+
+<img src="screenshots/rates.png" width="230" alt="Курсы валют"> <img src="screenshots/favorites.png" width="230" alt="Избранное"> <img src="screenshots/dark-theme.png" width="230" alt="Курсы в тёмной теме">
+
 ## Использованные технологии
 
 Kotlin, Jetpack Compose, Material 3, MVVM, StateFlow и Navigation Compose.

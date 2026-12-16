@@ -1,6 +1,7 @@
 package com.example.currencyflow.ui.converter
 
 import androidx.lifecycle.ViewModel
+import com.example.currencyflow.ui.RatesRefresh
 import androidx.lifecycle.viewModelScope
 import com.example.currencyflow.domain.converter.CurrencyConverter
 import com.example.currencyflow.domain.model.*
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 
 class ConverterViewModel(
     private val repository: CurrencyRepository,
-    private val converter: CurrencyConverter
+    private val converter: CurrencyConverter,
+    val updates: RatesRefresh = RatesRefresh(repository)
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ConverterUiState())
     val state = mutableState.asStateFlow()
@@ -26,6 +28,11 @@ class ConverterViewModel(
     init {
         viewModelScope.launch {
             repository.rates.collect { rates -> calculate(state.value.copy(rates = rates)) }
+        }
+        viewModelScope.launch {
+            updates.state.collect {
+                mutableState.value = state.value.copy(loading = it.loading, error = it.error)
+            }
         }
         refresh()
     }
@@ -48,19 +55,7 @@ class ConverterViewModel(
     }
 
     private fun refresh() {
-        if (state.value.loading) return
-        mutableState.value = state.value.copy(loading = true, error = null)
-        viewModelScope.launch {
-            val message = when (val response = repository.refresh()) {
-                is Outcome.Success -> null
-                is Outcome.Failure -> when (response.error) {
-                    CurrencyError.NETWORK -> "Нет связи. Повторите обновление."
-                    CurrencyError.STORAGE -> "Не удалось сохранить курсы."
-                    else -> "Не удалось обновить курсы."
-                }
-            }
-            mutableState.value = state.value.copy(loading = false, error = message)
-        }
+        viewModelScope.launch { updates.refresh() }
     }
 
     private fun calculate(next: ConverterUiState) {

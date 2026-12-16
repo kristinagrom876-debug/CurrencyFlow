@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -73,9 +72,10 @@ fun AmountTextField(value: String, invalid: Boolean, change: (String) -> Unit) {
 @Composable
 fun ResultAmount(value: String) {
     Text(
-        value, Modifier.horizontalScroll(rememberScrollState()),
+        value, Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         color = MaterialTheme.colorScheme.primary,
-        fontSize = 32.sp, fontWeight = FontWeight.Bold, maxLines = 1
+        fontSize = if (value.length > 14) 22.sp else 32.sp,
+        fontWeight = FontWeight.Bold, maxLines = 1
     )
 }
 
