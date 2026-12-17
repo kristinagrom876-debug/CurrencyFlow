@@ -10,7 +10,8 @@ class DemoConverter : CurrencyConverter {
         if (from.rubPerUnit.signum() <= 0 || to.rubPerUnit.signum() <= 0) {
             return Outcome.Failure(CurrencyError.INVALID_DATA)
         }
-        val rubles = amount.multiply(from.rubPerUnit)
+        val rubles: BigDecimal
+        rubles = amount.multiply(from.rubPerUnit)
         return Outcome.Success(rubles.divide(to.rubPerUnit, 12, RoundingMode.HALF_UP))
     }
 }

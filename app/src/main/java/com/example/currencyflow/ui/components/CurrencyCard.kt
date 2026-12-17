@@ -1,26 +1,26 @@
 package com.example.currencyflow.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.currencyflow.domain.model.Currency
 
 @Composable
@@ -48,7 +48,8 @@ fun CurrencySelector(code: String, select: () -> Unit) {
 
 @Composable
 fun AmountTextField(value: String, invalid: Boolean, change: (String) -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors: ColorScheme
+    colors = MaterialTheme.colorScheme
     BasicTextField(
         value = value, onValueChange = change,
         modifier = Modifier.fillMaxWidth(),
@@ -83,7 +84,13 @@ fun ResultAmount(value: String) {
 fun SwapButton(swap: () -> Unit) {
     var angle by remember { mutableFloatStateOf(0f) }
     val rotation by animateFloatAsState(angle, label = "Обмен")
-    FilledIconButton(onClick = { angle += 180f; swap() }, modifier = Modifier.size(52.dp).semantics { contentDescription = "Поменять валюты местами" }) {
+    FilledIconButton(
+        onClick = {
+            angle += 180f
+            swap()
+        },
+        modifier = Modifier.size(52.dp).semantics { contentDescription = "Поменять валюты местами" }
+    ) {
         Text("⇅", Modifier.rotate(rotation), fontSize = 26.sp)
     }
 }

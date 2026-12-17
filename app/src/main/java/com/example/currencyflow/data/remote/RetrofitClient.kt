@@ -7,7 +7,8 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
     val api: CurrencyApi by lazy {
-        val client = OkHttpClient.Builder()
+        val client: OkHttpClient
+        client = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()

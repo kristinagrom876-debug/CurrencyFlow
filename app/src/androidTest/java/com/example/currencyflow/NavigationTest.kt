@@ -3,6 +3,8 @@ package com.example.currencyflow
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.example.currencyflow.di.AppContainer
+import com.example.currencyflow.domain.model.Currency
+import java.math.BigDecimal
 import java.math.RoundingMode
 import org.junit.Before
 import org.junit.Rule
@@ -48,9 +50,12 @@ class NavigationTest {
         compose.onNodeWithText("RUB").performClick()
         compose.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("eur")
         compose.onNodeWithText("EUR").performClick()
-        val rates = requireNotNull(AppContainer.repository.rates.value).currencies.associateBy { it.code }
-        val rubles = "12.5".toBigDecimal() * rates.getValue("USD").rubPerUnit
-        val expected = rubles.divide(rates.getValue("EUR").rubPerUnit, 2, RoundingMode.HALF_UP)
+        val rates: Map<String, Currency>
+        rates = requireNotNull(AppContainer.repository.rates.value).currencies.associateBy { it.code }
+        val rubles: BigDecimal
+        rubles = "12.5".toBigDecimal() * rates.getValue("USD").rubPerUnit
+        val expected: BigDecimal
+        expected = rubles.divide(rates.getValue("EUR").rubPerUnit, 2, RoundingMode.HALF_UP)
         compose.onNodeWithText(expected.toPlainString().replace(".", ",")).assertExists()
     }
 }

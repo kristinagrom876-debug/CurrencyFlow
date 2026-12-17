@@ -18,10 +18,7 @@ import org.robolectric.annotation.Config
 class ScreenTestApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        AppContainer::class.java.getDeclaredField("repositoryInstance").apply {
-            isAccessible = true
-            set(null, FakeCurrencyRepository())
-        }
+        AppContainer.initialize(FakeCurrencyRepository())
     }
 }
 

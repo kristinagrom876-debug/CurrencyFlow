@@ -3,6 +3,7 @@ package com.example.currencyflow.navigation
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -12,12 +13,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import androidx.navigation.toRoute
 import com.example.currencyflow.di.AppContainer
@@ -48,16 +51,24 @@ private fun currentTab(destination: NavDestination?): Tab = when {
 
 @Composable
 fun AppNavigation() {
-    val controller = rememberNavController()
+    val controller: NavHostController
+    controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
-    val focus = LocalFocusManager.current
-    val converter = viewModel { ConverterViewModel(AppContainer.repository, AppContainer.converter) }
-    val rates = viewModel { RatesViewModel(AppContainer.repository, converter.updates) }
-    val favorites = viewModel { FavoritesViewModel(AppContainer.repository, converter.updates) }
-    val ratesList = rememberLazyListState()
-    val favoritesList = rememberLazyListState()
+    val focus: FocusManager
+    focus = LocalFocusManager.current
+    val converter: ConverterViewModel
+    converter = viewModel { ConverterViewModel(AppContainer.repository, AppContainer.converter) }
+    val rates: RatesViewModel
+    rates = viewModel { RatesViewModel(AppContainer.repository, converter.updates) }
+    val favorites: FavoritesViewModel
+    favorites = viewModel { FavoritesViewModel(AppContainer.repository, converter.updates) }
+    val ratesList: LazyListState
+    ratesList = rememberLazyListState()
+    val favoritesList: LazyListState
+    favoritesList = rememberLazyListState()
     var returnTab by rememberSaveable { mutableStateOf(Tab.CONVERTER) }
-    val selected = currentTab(entry?.destination)
+    val selected: Tab
+    selected = currentTab(entry?.destination)
 
     fun openTab(tab: Tab) {
         if (tab == currentTab(controller.currentDestination)) return
@@ -113,8 +124,10 @@ private fun ApplyCurrency(code: String?, model: ConverterViewModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BottomNavigationBar(selected: Tab, select: (Tab) -> Unit) {
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val hideForKeyboard = landscape && WindowInsets.isImeVisible && selected != Tab.FAVORITES
+    val landscape: Boolean
+    landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val hideForKeyboard: Boolean
+    hideForKeyboard = landscape && WindowInsets.isImeVisible && selected != Tab.FAVORITES
     if (hideForKeyboard) return
 
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

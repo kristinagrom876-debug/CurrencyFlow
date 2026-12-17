@@ -1,12 +1,13 @@
 package com.example.currencyflow
 
 import com.example.currencyflow.data.mapper.toRates
-import com.example.currencyflow.data.remote.CurrencyResponseDto
 import com.example.currencyflow.data.remote.CurrencyDto
+import com.example.currencyflow.data.remote.CurrencyResponseDto
 import com.example.currencyflow.domain.converter.RateConverter
 import com.example.currencyflow.domain.model.Currency
 import com.example.currencyflow.domain.model.CurrencyError
 import com.example.currencyflow.domain.model.Outcome
+import com.example.currencyflow.domain.model.Rates
 import com.google.gson.Gson
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -23,7 +24,8 @@ class RatesTest {
     private val dto = Gson().fromJson(json, CurrencyResponseDto::class.java)
 
     private fun checkRate(amount: String, from: Currency, to: Currency, expected: String) {
-        val result = converter.convert(amount.toBigDecimal(), from, to) as Outcome.Success
+        val result: Outcome.Success<BigDecimal>
+        result = converter.convert(amount.toBigDecimal(), from, to) as Outcome.Success
         assertEquals(0, expected.toBigDecimal().compareTo(result.value))
     }
 
@@ -43,19 +45,24 @@ class RatesTest {
     }
 
     @Test fun dailyRatesAcrossNominals() {
-        val values = mapOf(
+        val values: Map<String, Pair<Int, String>>
+        values = mapOf(
             "USD" to (1 to "83.7233"), "EUR" to (1 to "89.8602"),
             "CNY" to (1 to "12.4212"), "KZT" to (100 to "17.908"),
             "JPY" to (100 to "51.7609"), "KRW" to (1000 to "62.6812"),
             "TRY" to (10 to "16.3492")
         )
-        val items = values.mapValues { (code, data) ->
+        val items: Map<String, CurrencyDto>
+        items = values.mapValues { (code, data) ->
             CurrencyDto(code, code, data.first, data.second.toBigDecimal())
         }
-        val rates = requireNotNull(dto.copy(currencies = items).toRates()).currencies.associateBy { it.code }
+        val rates: Map<String, Currency>
+        rates = requireNotNull(dto.copy(currencies = items).toRates()).currencies.associateBy { it.code }
         fun check(from: String, to: String, expected: String) {
-            val result = converter.convert(100.toBigDecimal(), rates.getValue(from), rates.getValue(to))
-            val amount = (result as Outcome.Success).value
+            val result: Outcome<BigDecimal>
+            result = converter.convert(100.toBigDecimal(), rates.getValue(from), rates.getValue(to))
+            val amount: BigDecimal
+            amount = (result as Outcome.Success).value
             assertEquals(expected, amount.setScale(4, java.math.RoundingMode.HALF_UP).toPlainString())
         }
         check("USD", "RUB", "8372.3300")
@@ -70,18 +77,21 @@ class RatesTest {
     }
 
     @Test fun nominalAndDate() {
-        val rates = requireNotNull(dto.toRates())
+        val rates: Rates
+        rates = requireNotNull(dto.toRates())
         assertEquals(LocalDate.of(2026, 1, 15), rates.date)
         assertEquals(1, rates.currencies.count { it.code == "RUB" })
         checkRate("1", rates.currencies.single { it.code == "JPY" }, rub, "0.6")
-        val withRub = dto.copy(currencies = dto.currencies.orEmpty() + ("RUB" to null))
+        val withRub: CurrencyResponseDto
+        withRub = dto.copy(currencies = dto.currencies.orEmpty() + ("RUB" to null))
         assertEquals(rates, withRub.toRates())
     }
 
     @Test fun invalidResponse() {
         assertNull(dto.copy(currencies = emptyMap()).toRates())
         assertNull(dto.copy(date = null).toRates())
-        val yen = requireNotNull(dto.currencies?.get("JPY"))
+        val yen: CurrencyDto
+        yen = requireNotNull(dto.currencies?.get("JPY"))
         for (nominal in listOf(0, -1)) {
             assertNull(dto.copy(currencies = mapOf("JPY" to yen.copy(nominal = nominal))).toRates())
         }

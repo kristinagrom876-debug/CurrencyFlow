@@ -1,6 +1,8 @@
 package com.example.currencyflow.ui.converter
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -11,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.currencyflow.ui.components.*
 import java.time.format.DateTimeFormatter
@@ -29,8 +29,10 @@ fun ConverterScreen(model: ConverterViewModel) {
 @Composable
 private fun ConverterContent(state: ConverterUiState, send: (ConverterUiEvent) -> Unit) {
     var picker by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val colors = MaterialTheme.colorScheme
-    val date = state.rates?.date?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+    val colors: ColorScheme
+    colors = MaterialTheme.colorScheme
+    val date: String?
+    date = state.rates?.date?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally

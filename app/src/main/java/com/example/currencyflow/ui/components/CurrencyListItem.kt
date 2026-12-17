@@ -1,22 +1,23 @@
 package com.example.currencyflow.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.ui.res.painterResource
-import com.example.currencyflow.R
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.example.currencyflow.R
 import com.example.currencyflow.domain.model.Currency
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -24,7 +25,8 @@ import java.util.Locale
 
 @Composable
 fun CurrencySearchBar(query: String, change: (String) -> Unit) {
-    val focus = LocalFocusManager.current
+    val focus: FocusManager
+    focus = LocalFocusManager.current
     OutlinedTextField(
         value = query,
         onValueChange = change,
@@ -45,7 +47,8 @@ fun CurrencySearchBar(query: String, change: (String) -> Unit) {
 
 @Composable
 fun FavoriteButton(code: String, favorite: Boolean, toggle: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors: ColorScheme
+    colors = MaterialTheme.colorScheme
     val tint by animateColorAsState(if (favorite) colors.primary else colors.outline, label = "Избранное")
     IconToggleButton(checked = favorite, onCheckedChange = { toggle() }) {
         if (favorite) {
@@ -58,8 +61,10 @@ fun FavoriteButton(code: String, favorite: Boolean, toggle: () -> Unit) {
 
 @Composable
 fun CurrencyListItem(item: Currency, favorite: Boolean, select: () -> Unit, toggle: () -> Unit) {
-    val price = remember(item.rubPerUnit) {
-        val symbols = DecimalFormatSymbols(Locale.forLanguageTag("ru-RU"))
+    val price: String
+    price = remember(item.rubPerUnit) {
+        val symbols: DecimalFormatSymbols
+        symbols = DecimalFormatSymbols(Locale.forLanguageTag("ru-RU"))
         DecimalFormat("#,##0.00######", symbols).format(item.rubPerUnit) + " ₽"
     }
     Surface(onClick = select, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {

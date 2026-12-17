@@ -12,10 +12,13 @@ class RatesViewModel(
     private val repository: CurrencyRepository,
     private val refresh: RatesRefresh
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(RatesUiState())
-    val state = mutableState.asStateFlow()
+    private val mutableState: MutableStateFlow<RatesUiState>
+    val state: StateFlow<RatesUiState>
 
     init {
+        mutableState = MutableStateFlow(RatesUiState())
+        state = mutableState.asStateFlow()
+
         viewModelScope.launch {
             combine(repository.rates, repository.favorites, refresh.state) { rates, favorites, status ->
                 mutableState.value.copy(rates = rates, favorites = favorites, refresh = status)
@@ -29,7 +32,8 @@ class RatesViewModel(
             RatesUiEvent.Refresh -> viewModelScope.launch { refresh.refresh() }
             RatesUiEvent.Dismiss -> mutableState.update { it.copy(message = null) }
             is RatesUiEvent.Toggle -> viewModelScope.launch {
-                val result = repository.setFavorite(event.code, event.code !in state.value.favorites)
+                val result: Outcome<Unit>
+                result = repository.setFavorite(event.code, event.code !in state.value.favorites)
                 if (result is Outcome.Failure) {
                     mutableState.update { it.copy(message = "Не удалось изменить избранное") }
                 }

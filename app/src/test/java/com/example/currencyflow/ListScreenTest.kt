@@ -45,8 +45,10 @@ class ListScreenTest {
     }
 
     @Test fun cachedCurrencyFitsCompactScreen() {
-        val currency = Currency("XYZ", "Очень длинное название демонстрационной валюты", "123456789.123456".toBigDecimal())
-        val rates = FakeCurrencyRepository().rates.value!!.copy(source = Source.CACHE, currencies = listOf(currency))
+        val currency: Currency
+        currency = Currency("XYZ", "Очень длинное название демонстрационной валюты", "123456789.123456".toBigDecimal())
+        val rates: Rates
+        rates = requireNotNull(FakeCurrencyRepository().rates.value).copy(source = Source.CACHE, currencies = listOf(currency))
         show(rates, RefreshState(error = "Нет связи"))
         compose.onNodeWithText("Сохранённые курсы").assertIsDisplayed()
         compose.onNodeWithText(currency.name).assertIsDisplayed()

@@ -49,7 +49,8 @@ fun EmptyState(title: String, detail: String, openRates: (() -> Unit)? = null) {
 
 @Composable
 fun OfflineBanner(source: Source?) {
-    val text = when (source) {
+    val text: String
+    text = when (source) {
         Source.CACHE -> "Сохранённые курсы"
         Source.DEMO -> "Демонстрационные курсы"
         Source.NETWORK -> "Курсы из сети"
@@ -61,7 +62,8 @@ fun OfflineBanner(source: Source?) {
 
 @Composable
 fun MessageSnackbar(message: String?, dismiss: () -> Unit = {}) {
-    val host = remember { SnackbarHostState() }
+    val host: SnackbarHostState
+    host = remember { SnackbarHostState() }
     LaunchedEffect(message) {
         if (message != null) {
             host.showSnackbar(message, duration = SnackbarDuration.Short)

@@ -36,7 +36,8 @@ fun CurrencyList(
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 rates?.let {
-                    val date = it.date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+                    val date: String
+                    date = it.date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                     Text("Курсы на $date", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

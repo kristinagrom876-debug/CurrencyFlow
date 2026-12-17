@@ -11,7 +11,8 @@ class RateConverter : CurrencyConverter {
             return Outcome.Failure(CurrencyError.INVALID_DATA)
         }
         if (from.code == to.code) return Outcome.Success(amount)
-        val rubles = amount.multiply(from.rubPerUnit)
+        val rubles: BigDecimal
+        rubles = amount.multiply(from.rubPerUnit)
         return Outcome.Success(rubles.divide(to.rubPerUnit, MathContext.DECIMAL128))
     }
 }

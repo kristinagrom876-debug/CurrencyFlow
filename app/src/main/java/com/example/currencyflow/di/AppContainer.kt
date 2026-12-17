@@ -9,28 +9,26 @@ import com.example.currencyflow.domain.converter.RateConverter
 import com.example.currencyflow.domain.repository.CurrencyRepository
 
 object AppContainer {
-    @Volatile
-    private var repositoryInstance: CurrencyRepository? = null
+    lateinit var repository: CurrencyRepository
+        private set
 
-    val repository: CurrencyRepository
-        get() = checkNotNull(repositoryInstance) {
-            "AppContainer is not initialized"
-        }
+    val converter: CurrencyConverter
 
-    val converter: CurrencyConverter = RateConverter()
+    init {
+        converter = RateConverter()
+    }
 
     fun initialize(context: Context) {
-        if (repositoryInstance != null) return
-        synchronized(this) {
-            if (repositoryInstance == null) {
-                val database = CurrencyDatabase.getInstance(context.applicationContext)
-                repositoryInstance = CurrencyRepositoryImpl(
-                    api = RetrofitClient.api,
-                    currencyDao = database.currencyDao(),
-                    favoriteDao = database.favoriteDao(),
-                    autoRefresh = false
-                )
-            }
-        }
+        val database: CurrencyDatabase
+        database = CurrencyDatabase.create(context)
+        initialize(CurrencyRepositoryImpl(
+            api = RetrofitClient.api,
+            currencyDao = database.currencyDao(),
+            favoriteDao = database.favoriteDao()
+        ))
+    }
+
+    fun initialize(source: CurrencyRepository) {
+        repository = source
     }
 }

@@ -19,9 +19,11 @@ class CurrencyDatabaseTest {
 
     @Test
     fun ratesCanBeInsertedUpdatedAndObserved() = runBlocking {
-        val database = Room.inMemoryDatabaseBuilder(context, CurrencyDatabase::class.java).build()
+        val database: CurrencyDatabase
+        database = Room.inMemoryDatabaseBuilder(context, CurrencyDatabase::class.java).build()
         try {
-            val dao = database.currencyDao()
+            val dao: CurrencyDao
+            dao = database.currencyDao()
             dao.replaceAll(listOf(currency("USD", "90", "2026-12-14")))
             assertEquals("90", dao.getByCode("USD")?.rubPerUnit)
             assertTrue(dao.hasRates())
@@ -33,7 +35,8 @@ class CurrencyDatabaseTest {
                 )
             )
 
-            val saved = dao.observeAll().first()
+            val saved: List<CurrencyEntity>
+            saved = dao.observeAll().first()
             assertEquals(2, saved.size)
             assertEquals("91", dao.getByCode("USD")?.rubPerUnit)
             assertEquals("2026-12-15", dao.getLastUpdateDate())
@@ -45,10 +48,13 @@ class CurrencyDatabaseTest {
 
     @Test
     fun favoritesAreUniqueAndSurviveRateRefresh() = runBlocking {
-        val database = Room.inMemoryDatabaseBuilder(context, CurrencyDatabase::class.java).build()
+        val database: CurrencyDatabase
+        database = Room.inMemoryDatabaseBuilder(context, CurrencyDatabase::class.java).build()
         try {
-            val currencyDao = database.currencyDao()
-            val favoriteDao = database.favoriteDao()
+            val currencyDao: CurrencyDao
+            currencyDao = database.currencyDao()
+            val favoriteDao: FavoriteDao
+            favoriteDao = database.favoriteDao()
             currencyDao.replaceAll(listOf(currency("USD", "90", "2026-12-14")))
 
             favoriteDao.insert(FavoriteEntity("USD"))
@@ -66,18 +72,23 @@ class CurrencyDatabaseTest {
 
     @Test
     fun ratesAndFavoritesRemainAfterDatabaseReopens() = runBlocking {
-        val name = "currencyflow-reopen-test.db"
+        val name: String
+        name = "currencyflow-reopen-test.db"
         context.deleteDatabase(name)
-        var reopenedDatabase: CurrencyDatabase? = null
+        var reopenedDatabase: CurrencyDatabase?
+        reopenedDatabase = null
         try {
-            val firstDatabase = Room.databaseBuilder(context, CurrencyDatabase::class.java, name).build()
+            val firstDatabase: CurrencyDatabase
+            firstDatabase = Room.databaseBuilder(context, CurrencyDatabase::class.java, name).build()
             firstDatabase.currencyDao().replaceAll(listOf(currency("USD", "90.5", "2026-12-15")))
             firstDatabase.favoriteDao().insert(FavoriteEntity("USD"))
             firstDatabase.close()
 
-            val reopened = Room.databaseBuilder(context, CurrencyDatabase::class.java, name).build()
+            val reopened: CurrencyDatabase
+            reopened = Room.databaseBuilder(context, CurrencyDatabase::class.java, name).build()
             reopenedDatabase = reopened
-            val savedRates = reopened.currencyDao().observeAll().first()
+            val savedRates: List<CurrencyEntity>
+            savedRates = reopened.currencyDao().observeAll().first()
             assertEquals("90.5", savedRates.single().rubPerUnit)
             assertEquals(1, savedRates.single().nominal)
             assertNotNull(reopened.currencyDao().getByCode("USD"))

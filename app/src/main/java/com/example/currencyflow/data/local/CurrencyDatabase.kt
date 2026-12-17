@@ -15,17 +15,12 @@ abstract class CurrencyDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
 
     companion object {
-        @Volatile
-        private var instance: CurrencyDatabase? = null
-
-        fun getInstance(context: Context): CurrencyDatabase {
-            return instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    CurrencyDatabase::class.java,
-                    "currencyflow.db"
-                ).build().also { instance = it }
-            }
+        fun create(context: Context): CurrencyDatabase {
+            return Room.databaseBuilder(
+                context.applicationContext,
+                CurrencyDatabase::class.java,
+                "currencyflow.db"
+            ).build()
         }
     }
 }

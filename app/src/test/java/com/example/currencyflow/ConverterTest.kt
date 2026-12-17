@@ -79,7 +79,8 @@ class ConverterTest {
     }
 
     @Test fun offlineKeepsRates() {
-        val offline = object : CurrencyRepository by fake {
+        val offline: CurrencyRepository
+        offline = object : CurrencyRepository by fake {
             override suspend fun refresh() = Outcome.Failure(CurrencyError.NETWORK)
         }
         model = ConverterViewModel(offline, DemoConverter())

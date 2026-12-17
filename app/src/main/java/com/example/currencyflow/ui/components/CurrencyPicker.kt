@@ -1,6 +1,9 @@
 package com.example.currencyflow.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -11,16 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import com.example.currencyflow.domain.model.Currency
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencyPicker(currencies: List<Currency>, selected: String, dismiss: () -> Unit, choose: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    val matches = currencies.filter {
+    val matches: List<Currency>
+    matches = currencies.filter {
         it.code.contains(query.trim(), true) || it.name.contains(query.trim(), true)
     }
     ModalBottomSheet(containerColor = MaterialTheme.colorScheme.surface, onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(true)) {

@@ -4,20 +4,21 @@ import com.example.currencyflow.data.local.CurrencyDao
 import com.example.currencyflow.data.local.CurrencyEntity
 import com.example.currencyflow.data.local.FavoriteDao
 import com.example.currencyflow.data.local.FavoriteEntity
+import com.example.currencyflow.data.mapper.toEntities
 import com.example.currencyflow.data.remote.CurrencyApi
 import com.example.currencyflow.data.remote.CurrencyDto
 import com.example.currencyflow.data.remote.CurrencyResponseDto
-import com.example.currencyflow.data.mapper.toEntities
+import com.example.currencyflow.domain.converter.RateConverter
 import com.example.currencyflow.domain.model.Currency
 import com.example.currencyflow.domain.model.CurrencyError
 import com.example.currencyflow.domain.model.Outcome
 import com.example.currencyflow.domain.model.Rates
 import com.example.currencyflow.domain.model.Source
-import com.example.currencyflow.domain.converter.RateConverter
 import java.io.IOException
-import java.net.SocketTimeoutException
 import java.math.BigDecimal
+import java.net.SocketTimeoutException
 import java.time.LocalDate
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -63,14 +64,15 @@ class CurrencyRepositoryTest {
         api = api,
         currencyDao = currencyDao,
         favoriteDao = favoriteDao,
-        ioDispatcher = UnconfinedTestDispatcher(scheduler),
-        autoRefresh = false
+        ioDispatcher = UnconfinedTestDispatcher(scheduler)
     )
 
     @Test
     fun cachedRatesAreAvailableBeforeRefresh() = runTest {
-        val dao = MemoryCurrencyDao(cachedRates().toEntities())
-        val repository = repository(testScheduler, CurrencyApi { Response.success(response()) }, dao)
+        val dao: MemoryCurrencyDao
+        dao = MemoryCurrencyDao(cachedRates().toEntities())
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, CurrencyApi { Response.success(response()) }, dao)
         try {
             assertEquals(Source.CACHE, repository.rates.value?.source)
             assertEquals(LocalDate.of(2026, 12, 14), repository.rates.value?.date)
@@ -81,18 +83,25 @@ class CurrencyRepositoryTest {
 
     @Test
     fun successfulRefreshUpdatesCacheAndKeepsFavorites() = runTest {
-        val dao = MemoryCurrencyDao(cachedRates().toEntities())
-        val favorites = MemoryFavoriteDao(listOf(FavoriteEntity("USD")))
-        val repository = repository(testScheduler, CurrencyApi { Response.success(response()) }, dao, favorites)
+        val dao: MemoryCurrencyDao
+        dao = MemoryCurrencyDao(cachedRates().toEntities())
+        val favorites: MemoryFavoriteDao
+        favorites = MemoryFavoriteDao(listOf(FavoriteEntity("USD")))
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, CurrencyApi { Response.success(response()) }, dao, favorites)
         try {
             assertEquals(Outcome.Success(Unit), repository.refresh())
             assertEquals(LocalDate.of(2026, 12, 15), repository.rates.value?.date)
             assertEquals(setOf("USD"), repository.favorites.value)
             assertEquals(1, dao.values.value.count { it.code == "USD" })
-            val usd = repository.rates.value!!.currencies.single { it.code == "USD" }
-            val jpy = repository.rates.value!!.currencies.single { it.code == "JPY" }
-            val converted = RateConverter().convert(BigDecimal.TEN, usd, jpy) as Outcome.Success
-            val expected = BigDecimal("905").divide(BigDecimal("0.6"), java.math.MathContext.DECIMAL128)
+            val usd: Currency
+            usd = requireNotNull(repository.rates.value).currencies.single { it.code == "USD" }
+            val jpy: Currency
+            jpy = requireNotNull(repository.rates.value).currencies.single { it.code == "JPY" }
+            val converted: Outcome.Success<BigDecimal>
+            converted = RateConverter().convert(BigDecimal.TEN, usd, jpy) as Outcome.Success
+            val expected: BigDecimal
+            expected = BigDecimal("905").divide(BigDecimal("0.6"), java.math.MathContext.DECIMAL128)
             assertEquals(0, expected.compareTo(converted.value))
         } finally {
             repository.close()
@@ -101,10 +110,14 @@ class CurrencyRepositoryTest {
 
     @Test
     fun networkErrorKeepsCachedRatesAndFavorites() = runTest {
-        val original = cachedRates().toEntities()
-        val dao = MemoryCurrencyDao(original)
-        val favorites = MemoryFavoriteDao(listOf(FavoriteEntity("USD")))
-        val repository = repository(testScheduler, CurrencyApi { throw SocketTimeoutException("offline") }, dao, favorites)
+        val original: List<CurrencyEntity>
+        original = cachedRates().toEntities()
+        val dao: MemoryCurrencyDao
+        dao = MemoryCurrencyDao(original)
+        val favorites: MemoryFavoriteDao
+        favorites = MemoryFavoriteDao(listOf(FavoriteEntity("USD")))
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, CurrencyApi { throw SocketTimeoutException("offline") }, dao, favorites)
         try {
             assertEquals(Outcome.Failure(CurrencyError.NETWORK), repository.refresh())
             assertEquals(original, dao.values.value)
@@ -117,7 +130,8 @@ class CurrencyRepositoryTest {
 
     @Test
     fun networkErrorWithoutCacheLeavesRatesEmpty() = runTest {
-        val repository = repository(testScheduler, CurrencyApi { throw SocketTimeoutException("offline") })
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, CurrencyApi { throw SocketTimeoutException("offline") })
         try {
             assertEquals(Outcome.Failure(CurrencyError.NETWORK), repository.refresh())
             assertNull(repository.rates.value)
@@ -128,10 +142,14 @@ class CurrencyRepositoryTest {
 
     @Test
     fun invalidResponseDoesNotReplaceCache() = runTest {
-        val original = cachedRates().toEntities()
-        val dao = MemoryCurrencyDao(original)
-        val invalid = response().copy(date = "not-a-date")
-        val repository = repository(testScheduler, CurrencyApi { Response.success(invalid) }, dao)
+        val original: List<CurrencyEntity>
+        original = cachedRates().toEntities()
+        val dao: MemoryCurrencyDao
+        dao = MemoryCurrencyDao(original)
+        val invalid: CurrencyResponseDto
+        invalid = response().copy(date = "not-a-date")
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, CurrencyApi { Response.success(invalid) }, dao)
         try {
             assertEquals(Outcome.Failure(CurrencyError.INVALID_DATA), repository.refresh())
             assertEquals(original, dao.values.value)
@@ -142,9 +160,12 @@ class CurrencyRepositoryTest {
 
     @Test
     fun storageErrorLeavesPreviousCacheAvailable() = runTest {
-        val original = cachedRates().toEntities()
-        val dao = MemoryCurrencyDao(original).apply { failReplace = true }
-        val repository = repository(testScheduler, CurrencyApi { Response.success(response()) }, dao)
+        val original: List<CurrencyEntity>
+        original = cachedRates().toEntities()
+        val dao: MemoryCurrencyDao
+        dao = MemoryCurrencyDao(original).apply { failReplace = true }
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, CurrencyApi { Response.success(response()) }, dao)
         try {
             assertEquals(Outcome.Failure(CurrencyError.STORAGE), repository.refresh())
             assertEquals(original, dao.values.value)
@@ -156,8 +177,10 @@ class CurrencyRepositoryTest {
 
     @Test
     fun favoritesCanBeAddedRemovedAndAreNotDuplicated() = runTest {
-        val favorites = MemoryFavoriteDao()
-        val repository = repository(
+        val favorites: MemoryFavoriteDao
+        favorites = MemoryFavoriteDao()
+        val repository: CurrencyRepositoryImpl
+        repository = repository(
             testScheduler,
             CurrencyApi { Response.success(response()) },
             MemoryCurrencyDao(cachedRates().toEntities()),
@@ -177,8 +200,10 @@ class CurrencyRepositoryTest {
 
     @Test
     fun unknownCurrencyCannotBeFavorited() = runTest {
-        val favorites = MemoryFavoriteDao()
-        val repository = repository(
+        val favorites: MemoryFavoriteDao
+        favorites = MemoryFavoriteDao()
+        val repository: CurrencyRepositoryImpl
+        repository = repository(
             testScheduler,
             CurrencyApi { Response.success(response()) },
             MemoryCurrencyDao(cachedRates().toEntities()),
@@ -194,16 +219,21 @@ class CurrencyRepositoryTest {
 
     @Test
     fun simultaneousRefreshesUseOneNetworkRequest() = runTest {
-        var calls = 0
-        val api = CurrencyApi {
-            calls++
+        var calls: Int
+        calls = 0
+        val api: CurrencyApi
+        api = CurrencyApi {
+            ++calls
             delay(10)
             Response.success(response())
         }
-        val repository = repository(testScheduler, api)
+        val repository: CurrencyRepositoryImpl
+        repository = repository(testScheduler, api)
         try {
-            val first = async { repository.refresh() }
-            val second = async { repository.refresh() }
+            val first: Deferred<Outcome<Unit>>
+            first = async { repository.refresh() }
+            val second: Deferred<Outcome<Unit>>
+            second = async { repository.refresh() }
             advanceUntilIdle()
             assertEquals(Outcome.Success(Unit), first.await())
             assertEquals(Outcome.Success(Unit), second.await())
