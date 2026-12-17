@@ -42,6 +42,33 @@ class RatesTest {
             converter.convert((-1).toBigDecimal(), rub, usd))
     }
 
+    @Test fun dailyRatesAcrossNominals() {
+        val values = mapOf(
+            "USD" to (1 to "83.7233"), "EUR" to (1 to "89.8602"),
+            "CNY" to (1 to "12.4212"), "KZT" to (100 to "17.908"),
+            "JPY" to (100 to "51.7609"), "KRW" to (1000 to "62.6812"),
+            "TRY" to (10 to "16.3492")
+        )
+        val items = values.mapValues { (code, data) ->
+            CurrencyDto(code, code, data.first, data.second.toBigDecimal())
+        }
+        val rates = requireNotNull(dto.copy(currencies = items).toRates()).currencies.associateBy { it.code }
+        fun check(from: String, to: String, expected: String) {
+            val result = converter.convert(100.toBigDecimal(), rates.getValue(from), rates.getValue(to))
+            val amount = (result as Outcome.Success).value
+            assertEquals(expected, amount.setScale(4, java.math.RoundingMode.HALF_UP).toPlainString())
+        }
+        check("USD", "RUB", "8372.3300")
+        check("RUB", "USD", "1.1944")
+        check("EUR", "RUB", "8986.0200")
+        check("USD", "EUR", "93.1706")
+        check("CNY", "RUB", "1242.1200")
+        check("RUB", "KZT", "558.4096")
+        check("JPY", "RUB", "51.7609")
+        check("KRW", "RUB", "6.2681")
+        check("TRY", "RUB", "163.4920")
+    }
+
     @Test fun nominalAndDate() {
         val rates = requireNotNull(dto.toRates())
         assertEquals(LocalDate.of(2026, 1, 15), rates.date)

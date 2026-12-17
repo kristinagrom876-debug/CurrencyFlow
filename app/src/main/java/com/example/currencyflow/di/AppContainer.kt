@@ -27,7 +27,8 @@ object AppContainer {
                 repositoryInstance = CurrencyRepositoryImpl(
                     api = RetrofitClient.api,
                     currencyDao = database.currencyDao(),
-                    favoriteDao = database.favoriteDao()
+                    favoriteDao = database.favoriteDao(),
+                    autoRefresh = false
                 )
             }
         }
