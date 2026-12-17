@@ -21,11 +21,13 @@ object AppContainer {
     fun initialize(context: Context) {
         val database: CurrencyDatabase
         database = CurrencyDatabase.create(context)
-        initialize(CurrencyRepositoryImpl(
-            api = RetrofitClient.api,
-            currencyDao = database.currencyDao(),
-            favoriteDao = database.favoriteDao()
-        ))
+        initialize(
+            CurrencyRepositoryImpl(
+                api = RetrofitClient.api,
+                currencyDao = database.currencyDao(),
+                favoriteDao = database.favoriteDao()
+            )
+        )
     }
 
     fun initialize(source: CurrencyRepository) {

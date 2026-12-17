@@ -7,7 +7,7 @@
 - В domain/model находятся Currency, Rates, Source, Outcome и CurrencyError. Currency хранит код ISO, русское название и положительную стоимость одной единицы в рублях в BigDecimal. Rates объединяет список с уникальными кодами, дату курса LocalDate и источник DEMO, CACHE или NETWORK.
 - В domain/repository определён CurrencyRepository. Его rates и favorites — единственные источники состояния курсов и множества кодов избранного. null означает отсутствие снимка. refresh() и setFavorite(code, enabled) возвращают Outcome<Unit>. Success подтверждает действие, Failure передаёт тип ошибки. Отмена корутины распространяется вызывающему коду.
 - В domain/converter интерфейс CurrencyConverter.convert(amount, from, to) возвращает Outcome<BigDecimal>. Отрицательная сумма и неположительные курсы недопустимы. Расчёт проходит через рубли. Округление для отображения выполняет UI.
-- В data/repository FakeCurrencyRepository хранит десять демонстрационных курсов и избранное в памяти. Обновление имитирует ожидание без смены даты. DemoConverter выполняет тестовый расчёт.
+- CurrencyRepositoryImpl загружает курсы через Retrofit и хранит курсы и избранное в Room. Конвертацию выполняет RateConverter. FakeCurrencyRepository и DemoConverter используются только в тестах.
 - В di/AppContainer выбираются реализации обоих контрактов. Для Room передавайте applicationContext через контейнер приложения. Экран получает зависимости через фабрику ViewModel, события меняют UiState, Compose наблюдает StateFlow с учётом жизненного цикла.
 
 ## Подключение данных
